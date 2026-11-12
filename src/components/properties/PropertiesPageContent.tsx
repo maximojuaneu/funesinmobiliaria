@@ -164,10 +164,14 @@ export default function PropertiesPageContent({ properties, operationType, initi
               </svg>
               Filtros
             </button>
-            <span className="text-sm text-gray-500 font-medium">{properties.length} propiedades</span>
+            <select value={sort === 'featured' ? 'featured' : 'all'} onChange={e => setSort(e.target.value === 'featured' ? 'featured' : 'recent')}
+              className="bg-white border border-gray-200 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-gray-700 shadow-sm focus:outline-none">
+              <option value="all">Todas ({properties.length})</option>
+              {(featuredCount > 0 || sort === 'featured') && <option value="featured">Solo destacadas ({featuredCount})</option>}
+            </select>
           </div>
           <div className="flex-1 min-h-0">
-            <PropertyMapView properties={sorted} operationType={baseOpType} hideSideList />
+            <PropertyMapView properties={displayPool} operationType={baseOpType} hideSideList />
           </div>
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1100]">
             <button type="button" onClick={() => setView('list')}
@@ -216,8 +220,15 @@ export default function PropertiesPageContent({ properties, operationType, initi
 
           <div className="hidden md:flex items-center gap-3 ml-auto">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-gray-500 whitespace-nowrap">Ordenar por</span>
+              <span className="text-sm font-medium text-gray-500 whitespace-nowrap">{view === 'map' ? 'Mostrar' : 'Ordenar por'}</span>
               <div className="relative">
+                {view === 'map' ? (
+                  <select value={sort === 'featured' ? 'featured' : 'all'} onChange={e => setSort(e.target.value === 'featured' ? 'featured' : 'recent')}
+                    className="appearance-none bg-white border border-gray-200 rounded-xl px-4 py-2 pr-8 text-sm font-semibold text-gray-700 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-green/30">
+                    <option value="all">Todas las propiedades</option>
+                    {(featuredCount > 0 || sort === 'featured') && <option value="featured">Solo destacadas</option>}
+                  </select>
+                ) : (
                 <select value={sort} onChange={e => setSort(e.target.value as SortKey)}
                   className="appearance-none bg-white border border-gray-200 rounded-xl px-4 py-2 pr-8 text-sm font-semibold text-gray-700 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-green/30">
                   <option value="recent">Más recientes</option>
@@ -225,6 +236,7 @@ export default function PropertiesPageContent({ properties, operationType, initi
                   <option value="price_desc">Mayor precio</option>
                   {featuredCount > 0 && <option value="featured">Solo destacadas</option>}
                 </select>
+                )}
                 <svg className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="6 9 12 15 18 9"/>
                 </svg>
@@ -262,7 +274,7 @@ export default function PropertiesPageContent({ properties, operationType, initi
           >
             {view === 'map' ? (
               <div key={listKey} className={listKey > 0 ? 'animate-fade-soft' : undefined}>
-                <PropertyMapView properties={sorted} operationType={baseOpType} />
+                <PropertyMapView properties={displayPool} operationType={baseOpType} />
               </div>
             ) : sorted.length > 0 ? (
               <Fragment key={listKey}>
@@ -273,8 +285,8 @@ export default function PropertiesPageContent({ properties, operationType, initi
               </Fragment>
             ) : (
               <div className="text-center py-20 text-gray-400">
-                <p className="text-lg font-medium">No se encontraron propiedades</p>
-                <p className="text-sm mt-1">Probá ajustando los filtros o conectando Tokko Broker.</p>
+                <p className="text-lg font-medium">No se encontraron propiedades en esta zona.</p>
+                <p className="text-sm mt-1">Probá ajustando los filtros.</p>
               </div>
             )}
           </div>
