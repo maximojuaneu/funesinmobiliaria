@@ -1,113 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getAgents, getAgentById, hasCustomAvatar } from '@/lib/tokko'
 import Reveal from '@/components/ui/Reveal'
-import type { TokkoAgent } from '@/types/tokko'
-import { getEquipoWeb, type PersonaWeb } from '@/lib/equipo-web'
-
-export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Nosotros',
   description: 'Más de 45 años construyendo confianza en el mercado inmobiliario. Funes Inmobiliaria, referente en Funes, Roldán y Rosario.',
 }
 
-const DIRECTION_MEMBERS: { id: number; matricula: string; positionOverride?: string }[] = [
-  { id: 43409, matricula: 'C.I Mat 0298 - COCIR' },
-  { id: 43421, matricula: 'C.I Mat 2708 - COCIR', positionOverride: 'Gerente' },
-]
-const DIRECTION_IDS = DIRECTION_MEMBERS.map(m => m.id)
-
-const STATIC_TEAM: TokkoAgent[] = [
-  { id: -1, name: 'Micaela Hernandez', position: 'Administración', email: '', phone: '', picture: undefined },
-]
-
-function AgentInitials({ name }: { name: string }) {
-  const initials = name.split(' ').slice(0, 2).map(n => n[0]).join('')
-  return (
-    <div className="w-full h-full bg-brand-green/10 flex items-center justify-center">
-      <span className="text-brand-green font-bold text-3xl">{initials}</span>
-    </div>
-  )
-}
-
-function DirectionCard({ persona }: { persona: PersonaWeb }) {
-  return (
-    <div className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-lg transition-shadow flex flex-col h-full">
-      <div className="relative w-full overflow-hidden bg-gray-100" style={{ aspectRatio: '1/1', maxHeight: 240 }}>
-        {persona.picture ? (
-          <Image
-            src={persona.picture}
-            alt={persona.name}
-            fill
-            className="object-cover object-top"
-            sizes="(max-width: 768px) 50vw, 240px"
-          />
-        ) : (
-          <AgentInitials name={persona.name} />
-        )}
-      </div>
-      <div className="p-6 border-t border-gray-100 flex flex-col flex-1">
-        <p className="text-xl font-bold text-brand-green leading-tight">{persona.name}</p>
-        <p className="text-gray-500 text-sm mt-1">{persona.position}</p>
-        {persona.matricula && <p className="text-gray-400 text-xs mt-1">{persona.matricula}</p>}
-      </div>
-    </div>
-  )
-}
-
-function TeamCard({ persona }: { persona: PersonaWeb }) {
-  return (
-    <div className="flex flex-col items-center text-center">
-      <div className="relative w-28 h-28 rounded-full overflow-hidden bg-gray-100 mb-4 shadow-sm">
-        {persona.picture ? (
-          <Image
-            src={persona.picture}
-            alt={persona.name}
-            fill
-            className="object-cover object-top"
-            sizes="112px"
-          />
-        ) : (
-          <AgentInitials name={persona.name} />
-        )}
-      </div>
-      <p className="font-bold text-gray-900 text-base leading-tight">{persona.name}</p>
-      <p className="text-gray-500 text-sm mt-1">{persona.position}</p>
-    </div>
-  )
-}
-
 export default async function NosotrosPage() {
-  // Fuente principal: sección Empresa del CRM. Si no se puede leer, se usa la lista armada desde Tokko.
-  const web = await getEquipoWeb()
-  let direccion: PersonaWeb[]
-  let team: PersonaWeb[]
-  if (web) {
-    direccion = web.direccion
-    team = web.equipo
-  } else {
-    let allAgents: TokkoAgent[] = []
-    try { allAgents = await getAgents() } catch {}
-    const laureano = await getAgentById(43426)
-    const aPersona = (a: TokkoAgent, extra: Partial<PersonaWeb> = {}): PersonaWeb => ({
-      key: String(a.id),
-      name: a.name,
-      position: a.position?.trim() || 'Asesor Inmobiliario',
-      picture: hasCustomAvatar(a.picture) ? a.picture : undefined,
-      ...extra,
-    })
-    direccion = DIRECTION_MEMBERS.flatMap(({ id, matricula, positionOverride }) => {
-      const a = allAgents.find(x => x.id === id)
-      return a ? [aPersona(a, { matricula, position: positionOverride || a.position?.trim() || 'Dirección' })] : []
-    })
-    const tokkoTeam = allAgents.filter(a => !DIRECTION_IDS.includes(a.id) && a.id !== 43426)
-    team = [...(laureano ? [laureano] : []), ...tokkoTeam, ...STATIC_TEAM]
-      .map(a => aPersona(a))
-      .sort((a, b) => a.name.localeCompare(b.name))
-  }
-
   return (
     <>
       {/* Hero: foto a pantalla completa SIN texto, con degradado hacia abajo */}
@@ -249,53 +150,6 @@ export default async function NosotrosPage() {
             </p>
           </div>
         </Reveal>
-
-        {/* Equipo */}
-        <section className="py-20 px-6 bg-cover bg-center" style={{ backgroundImage: "url('/marmol.jpeg')" }}>
-          <div className="max-w-6xl mx-auto">
-
-            {/* Encabezado de sección */}
-            <div className="text-center mb-10">
-              <span className="eyebrow">El equipo</span>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-wide uppercase mt-2">Conocenos</h2>
-            </div>
-
-            {/* Dirección */}
-            <div className="mb-10">
-              <div className="flex items-center gap-4 mb-8">
-                <div className="h-px flex-1 bg-gray-200" />
-                <span className="text-xs font-semibold tracking-widest text-gray-400 uppercase">Liderazgo · Dirección</span>
-                <div className="h-px flex-1 bg-gray-200" />
-              </div>
-              <div className="grid grid-cols-2 gap-8 max-w-xl mx-auto">
-                {direccion.map((persona, i) => (
-                  <Reveal key={persona.key} className="h-full" delay={i * 120}>
-                    <DirectionCard persona={persona} />
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-
-            {/* El equipo */}
-            {team.length > 0 && (
-              <div>
-                <div className="flex items-center gap-4 mb-8">
-                  <div className="h-px flex-1 bg-gray-200" />
-                  <span className="text-xs font-semibold tracking-widest text-gray-400 uppercase">Nuestro equipo</span>
-                  <div className="h-px flex-1 bg-gray-200" />
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-10">
-                  {team.map((persona, i) => (
-                    <Reveal key={persona.key} delay={(i % 4) * 90}>
-                      <TeamCard persona={persona} />
-                    </Reveal>
-                  ))}
-                </div>
-              </div>
-            )}
-
-          </div>
-        </section>
 
         {/* ¿Por qué elegirnos? */}
         <section className="py-20 px-6">
