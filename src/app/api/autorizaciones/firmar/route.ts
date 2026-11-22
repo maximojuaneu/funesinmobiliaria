@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
       titularTel:     String(body.titularTel       ?? '').trim(),
       titularEmail:   String(body.titularEmail     ?? '').trim(),
       fechaFirma:     new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }),
-      propiedadId:    null as string | null,
+      // Si el link se creó desde la ficha de una propiedad del CRM, la autorización queda vinculada a esa propiedad
+      propiedadId:    (body.propiedadId ? String(body.propiedadId) : null) as string | null,
       firmaDataUrl:   String(body.firmaDataUrl     ?? ''),
     }
 
