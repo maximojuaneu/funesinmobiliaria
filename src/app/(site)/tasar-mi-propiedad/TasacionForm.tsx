@@ -47,6 +47,10 @@ export default function TasacionForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Campo trampa para bots: oculto a las personas; si llega lleno, el servidor descarta el envío */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+        <label>No completar este campo<input name="sitio_web" tabIndex={-1} autoComplete="off" /></label>
+      </div>
 
       {/* Nombre Completo */}
       <div className="space-y-1.5">
