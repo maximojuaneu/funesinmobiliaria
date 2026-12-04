@@ -152,40 +152,46 @@ export default async function NosotrosPage() {
         </Reveal>
 
         {/* ¿Por qué elegirnos? */}
-        <section className="py-20 px-6">
+        <Reveal as="section" className="py-20 px-6">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-14">
               <span className="eyebrow">Nuestras ventajas</span>
               <h2 className="section-title">¿Por qué elegirnos?</h2>
             </div>
-            {(() => {
-              const items = [
-                'Más de 45 años de experiencia en el mercado inmobiliario.',
+
+            {/* Cifras destacadas */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-gray-200 divide-y sm:divide-y-0 sm:divide-x divide-gray-200 sm:py-10 text-center">
+              {[
+                { destacado: ['+45'], texto: 'Años de experiencia en el mercado inmobiliario.' },
+                { destacado: ['+200'], texto: 'Propiedades en cartera.' },
+                { destacado: ['Funes', 'Roldán', 'Rosario'], texto: 'Cobertura en la zona y alrededores.' },
+              ].map(({ destacado, texto }) => (
+                <div key={texto} className="px-6 py-8 sm:py-0">
+                  {/* Alto fijo en columnas: los textos de abajo quedan alineados. Las ciudades, apiladas, entran en ese alto */}
+                  <p className={`font-eurostile font-bold text-brand-green mb-3 flex flex-col items-center justify-center sm:h-16 ${destacado.length > 1 ? 'text-lg leading-none gap-1' : 'text-5xl md:text-6xl'}`}>
+                    {destacado.map(linea => <span key={linea}>{linea}</span>)}
+                  </p>
+                  <p className="text-gray-500 text-sm leading-relaxed max-w-[15rem] mx-auto">{texto}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Cualidades */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10 mt-12">
+              {[
                 'Referentes de la zona.',
-                'Más de 200 propiedades en cartera.',
-                'Cobertura en Funes, Roldán, Rosario y alrededores.',
                 'Asesoramiento profesional y personalizado.',
                 'Operaciones seguras, transparentes y eficientes.',
                 'Equipo en constante capacitación y crecimiento.',
-              ]
-              const card = (item: string) => (
-                <div key={item} className="flex items-start gap-4 bg-gray-50 rounded-xl p-5 h-full">
-                  <span className="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-brand-green/10 flex items-center justify-center">
-                    <svg className="w-3.5 h-3.5 text-brand-green" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  </span>
-                  <span className="text-gray-700 text-sm leading-relaxed">{item}</span>
+              ].map(texto => (
+                <div key={texto}>
+                  <span className="block w-8 h-0.5 bg-brand-green mb-4" />
+                  <p className="text-gray-600 text-sm leading-relaxed">{texto}</p>
                 </div>
-              )
-              return (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-                  {items.map(card)}
-                </div>
-              )
-            })()}
+              ))}
+            </div>
           </div>
-        </section>
+        </Reveal>
 
         {/* CTA doble */}
         <section className="bg-brand-green py-20 px-6">

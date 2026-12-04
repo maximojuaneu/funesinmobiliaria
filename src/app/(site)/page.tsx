@@ -20,17 +20,31 @@ export default async function HomePage() {
         <HeroVideo />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/60" />
         <div className="relative z-10 text-center text-white px-6 w-full max-w-4xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-[.2em] mb-5 opacity-80">Propiedades en Funes, Roldán y Rosario</p>
+          <p className="text-xs font-bold uppercase tracking-[.2em] mb-5 opacity-80 motion-safe:animate-hero-fade motion-safe:[animation-delay:450ms]">Propiedades en Funes, Roldán y Rosario</p>
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight mb-10 drop-shadow-lg">
-            Encontrá tu<br />próxima propiedad
+            {/* Cada línea sube desde detrás de su propio borde (overflow-hidden).
+                En celular "próxima" y "propiedad" van en renglones separados y entran en tres tiempos;
+                desde sm comparten renglón y entran juntas. */}
+            <span className="block overflow-hidden pb-1">
+              <span className="block motion-safe:animate-hero-line">Encontrá tu</span>
+            </span>{' '}
+            <span className="block sm:inline-block align-top overflow-hidden pb-1 -mt-1">
+              <span className="block motion-safe:animate-hero-line motion-safe:[animation-delay:140ms]">próxima</span>
+            </span>{' '}
+            <span className="block sm:inline-block align-top overflow-hidden pb-1 -mt-1">
+              <span className="block motion-safe:animate-hero-line motion-safe:[animation-delay:280ms] sm:motion-safe:[animation-delay:140ms]">propiedad</span>
+            </span>
           </h1>
           {/* Search */}
-          <HeroSearch />
+          <div className="motion-safe:animate-hero-fade motion-safe:[animation-delay:450ms]">
+            <HeroSearch />
+          </div>
         </div>
       </section>
 
       {/* PROPIEDADES DESTACADAS */}
-      <section className="py-20 px-6">
+      {/* En celular, mismo aire arriba (mt-7) y abajo (pb-7) del botón "Ver todas" */}
+      <section className="pt-20 pb-7 md:pb-20 px-6">
         <Reveal className="max-w-7xl mx-auto">
           <div className="flex items-end justify-between mb-10">
             <div>
@@ -43,6 +57,9 @@ export default async function HomePage() {
             ? <FeaturedCarousel properties={featuredList} />
             : <p className="text-gray-500 text-sm">Las propiedades se cargarán automáticamente desde Tokko Broker.</p>
           }
+          <Link href="/venta" className="md:hidden mt-7 mx-auto block w-fit text-center border border-brand-green text-brand-green font-bold text-xs px-5 py-2.5 rounded-lg">
+            Ver todas las propiedades
+          </Link>
         </Reveal>
       </section>
 

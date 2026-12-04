@@ -18,14 +18,17 @@ export default function HeroVideo() {
       ? Math.round(Math.random())
       : (parseInt(stored, 10) + 1) % IMAGES.length
     localStorage.setItem(STORAGE_KEY, String(next))
-    setImage(IMAGES[next])
+    // Se muestra recién cuando terminó de descargar, así el fundido se ve sobre la foto completa.
+    const foto = new window.Image()
+    foto.onload = foto.onerror = () => setImage(IMAGES[next])
+    foto.src = IMAGES[next]
   }, [])
 
   if (!image) return null
 
   return (
     <div
-      className="absolute inset-0 w-full h-full bg-cover bg-center"
+      className="absolute inset-0 w-full h-full bg-cover bg-center motion-safe:animate-hero-photo"
       style={{ backgroundImage: `url('${image}')` }}
     />
   )
