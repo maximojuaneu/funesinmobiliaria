@@ -6,6 +6,7 @@ import HeroSearch from '@/components/home/HeroSearch'
 import StatsCounter from '@/components/home/StatsCounter'
 import HeroVideo from '@/components/home/HeroVideo'
 import Reveal from '@/components/ui/Reveal'
+import { esNavidad } from '@/lib/navidad'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +21,9 @@ export default async function HomePage() {
         <HeroVideo />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/60" />
         <div className="relative z-10 text-center text-white px-6 w-full max-w-4xl mx-auto">
+          {esNavidad() && (
+            <p className="text-sm font-semibold mb-3 text-[#f6d58a] drop-shadow motion-safe:animate-hero-fade motion-safe:[animation-delay:450ms]">✦ Felices fiestas ✦</p>
+          )}
           <p className="text-xs font-bold uppercase tracking-[.2em] mb-5 opacity-80 motion-safe:animate-hero-fade motion-safe:[animation-delay:450ms]">Propiedades en Funes, Roldán y Rosario</p>
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight mb-10 drop-shadow-lg">
             {/* Cada línea sube desde detrás de su propio borde (overflow-hidden).

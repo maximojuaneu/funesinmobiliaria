@@ -162,3 +162,7 @@
     font-size: 16px !important;
   }
 }
+
+/* Luces de la guirnalda navideña (components/navidad) */
+@keyframes luzNavidad { 50% { opacity: 0.35; } }
+.luz-navidad { animation: luzNavidad 2.4s ease-in-out infinite; }

@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
+import Guirnalda from '@/components/navidad/Guirnalda'
+import Gorro from '@/components/navidad/Gorro'
+import { esNavidad } from '@/lib/navidad'
 
 const links = [
   { label: 'EMPRENDIMIENTOS',  href: '/emprendimientos' },
@@ -25,6 +28,9 @@ export default function Navbar() {
   const [isMobile, setIsMobile]           = useState(false)
   const alquilerRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
+  // Se decide en el navegador: las páginas pregeneradas no quedan con la decoración pegada.
+  const [navidad, setNavidad] = useState(false)
+  useEffect(() => setNavidad(esNavidad()), [])
 
   const isHome = pathname === '/'
 
@@ -76,7 +82,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20">
 
         {/* Logo */}
-        <Link href="/" className="flex-shrink-0">
+        <Link href="/" className="relative flex-shrink-0">
           <Image
             src="/logo.png"
             alt="Funes Inmobiliaria"
@@ -85,6 +91,7 @@ export default function Navbar() {
             style={{ filter: isTransparent ? `brightness(${1 + (1 - opacity) * 8}) saturate(${opacity})` : 'none' }}
             priority
           />
+          {navidad && <Gorro />}
         </Link>
 
         {/* Desktop nav */}
@@ -190,6 +197,8 @@ export default function Navbar() {
           ))}
         </button>
       </div>
+
+      {navidad && !menuOpen && <Guirnalda />}
 
       {/* Mobile menu — always white bg */}
       {menuOpen && (
