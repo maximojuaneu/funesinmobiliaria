@@ -209,18 +209,24 @@ export default function PropertiesPageContent({ properties, operationType, initi
               </svg>
               Mapa
             </button>
+            {/* En celulares la letra de las listas se fuerza a 16 px y un select visible queda enorme:
+                se muestra un botón igual a los otros y la lista va transparente encima */}
             <div className="relative flex-shrink-0">
+              <span aria-hidden="true" className="flex items-center gap-1 px-2.5 py-2 rounded-xl border border-gray-200 text-[13px] font-semibold text-gray-700 bg-white shadow-sm whitespace-nowrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>
+                </svg>
+                Ordenar
+              </span>
               <select value={sort} onChange={e => setSort(e.target.value as SortKey)}
-                className="appearance-none bg-white border border-gray-200 rounded-xl pl-2.5 pr-6 py-2 text-[13px] font-semibold text-gray-700 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-green/30 whitespace-nowrap">
+                aria-label="Ordenar propiedades"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                 <option value="default">Destacadas primero</option>
                 <option value="price_asc">Menor precio</option>
                 <option value="price_desc">Mayor precio</option>
                 <option value="recent">Más recientes</option>
                 {featuredCount > 0 && <option value="featured">Solo destacadas</option>}
               </select>
-              <svg className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-gray-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
             </div>
           </div>
 
