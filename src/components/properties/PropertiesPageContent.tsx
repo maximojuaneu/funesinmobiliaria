@@ -12,7 +12,7 @@ import { isPopNavigation } from '@/lib/nav-intent'
 const SCROLL_KEY = 'prop-list-scroll'
 const PAGE_SIZE = 24
 
-type SortKey = 'recent' | 'price_asc' | 'price_desc' | 'featured'
+type SortKey = 'default' | 'recent' | 'price_asc' | 'price_desc' | 'featured'
 
 interface Props {
   properties: TokkoProperty[]
@@ -48,7 +48,7 @@ export default function PropertiesPageContent({ properties, operationType, initi
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [view, setView] = useState<'list' | 'map'>(initialView)
-  const [sort, setSort] = useState<SortKey>('recent')
+  const [sort, setSort] = useState<SortKey>('default')
   const [page, setPage] = useState(() => {
     const p = parseInt(searchParams.get('page') ?? '1', 10)
     return isNaN(p) || p < 1 ? 1 : p
@@ -96,7 +96,12 @@ export default function PropertiesPageContent({ properties, operationType, initi
 
   const sorted = useMemo(() => {
     const arr = [...properties]
-    if (sort === 'recent' || sort === 'featured') return arr.sort((a, b) => b.id - a.id)
+    // Por defecto: primero las destacadas y después el resto, cada grupo de la más reciente a la más antigua.
+    // En "Más recientes" y en los órdenes por precio van todas mezcladas.
+    if (sort === 'default' || sort === 'featured') {
+      return arr.sort((a, b) => Number(!!b.is_starred_on_web) - Number(!!a.is_starred_on_web) || b.id - a.id)
+    }
+    if (sort === 'recent') return arr.sort((a, b) => b.id - a.id)
     return arr.sort((a, b) => {
       const pa = getOperationPrice(a, baseOpType)?.amount ?? 0
       const pb = getOperationPrice(b, baseOpType)?.amount ?? 0
@@ -164,7 +169,7 @@ export default function PropertiesPageContent({ properties, operationType, initi
               </svg>
               Filtros
             </button>
-            <select value={sort === 'featured' ? 'featured' : 'all'} onChange={e => setSort(e.target.value === 'featured' ? 'featured' : 'recent')}
+            <select value={sort === 'featured' ? 'featured' : 'all'} onChange={e => setSort(e.target.value === 'featured' ? 'featured' : 'default')}
               className="bg-white border border-gray-200 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-gray-700 shadow-sm focus:outline-none">
               <option value="all">Todas ({properties.length})</option>
               {(featuredCount > 0 || sort === 'featured') && <option value="featured">Solo destacadas ({featuredCount})</option>}
@@ -207,9 +212,10 @@ export default function PropertiesPageContent({ properties, operationType, initi
             <div className="relative flex-shrink-0">
               <select value={sort} onChange={e => setSort(e.target.value as SortKey)}
                 className="appearance-none bg-white border border-gray-200 rounded-xl pl-2.5 pr-6 py-2 text-[13px] font-semibold text-gray-700 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-green/30 whitespace-nowrap">
-                <option value="recent">Más recientes</option>
+                <option value="default">Destacadas primero</option>
                 <option value="price_asc">Menor precio</option>
                 <option value="price_desc">Mayor precio</option>
+                <option value="recent">Más recientes</option>
                 {featuredCount > 0 && <option value="featured">Solo destacadas</option>}
               </select>
               <svg className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-gray-400" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -223,7 +229,7 @@ export default function PropertiesPageContent({ properties, operationType, initi
               <span className="text-sm font-medium text-gray-500 whitespace-nowrap">{view === 'map' ? 'Mostrar' : 'Ordenar por'}</span>
               <div className="relative">
                 {view === 'map' ? (
-                  <select value={sort === 'featured' ? 'featured' : 'all'} onChange={e => setSort(e.target.value === 'featured' ? 'featured' : 'recent')}
+                  <select value={sort === 'featured' ? 'featured' : 'all'} onChange={e => setSort(e.target.value === 'featured' ? 'featured' : 'default')}
                     className="appearance-none bg-white border border-gray-200 rounded-xl px-4 py-2 pr-8 text-sm font-semibold text-gray-700 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-green/30">
                     <option value="all">Todas las propiedades</option>
                     {(featuredCount > 0 || sort === 'featured') && <option value="featured">Solo destacadas</option>}
@@ -231,9 +237,10 @@ export default function PropertiesPageContent({ properties, operationType, initi
                 ) : (
                 <select value={sort} onChange={e => setSort(e.target.value as SortKey)}
                   className="appearance-none bg-white border border-gray-200 rounded-xl px-4 py-2 pr-8 text-sm font-semibold text-gray-700 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-green/30">
-                  <option value="recent">Más recientes</option>
+                  <option value="default">Destacadas primero</option>
                   <option value="price_asc">Menor precio</option>
                   <option value="price_desc">Mayor precio</option>
+                <option value="recent">Más recientes</option>
                   {featuredCount > 0 && <option value="featured">Solo destacadas</option>}
                 </select>
                 )}
